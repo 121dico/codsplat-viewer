@@ -5,7 +5,7 @@
 <meta name="color-scheme" content="dark">
 <title>CoDSplat · Compare seven methods</title>
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/viewer.css?v=turns1">
+<link rel="stylesheet" href="assets/viewer.css?v=grid-2">
 <meta name="description" content="Seven methods on eight underwater scenes. Explore synchronized frames, nearby photos and 3D camera paths.">
 <meta name="theme-color" content="#07111a">
 <meta property="og:title" content="CoDSplat · Novel view comparison">
@@ -19,7 +19,7 @@
 <div class="brand"><a id="home" aria-label="Same frame on the home page" title="Back to home" href="./?lang=en">
 <svg viewBox="0 0 42 34" aria-hidden="true" fill="none" stroke="#84eed0" stroke-width="2.4" stroke-linecap="round"><path d="M3 18c6-1 10-12 19-12 8 0 11 8 17 8"/><path opacity=".85" d="M3 24c7-1 11-12 19-12 7 0 10 8 17 8"/><path opacity=".5" d="M5 30c6-1 10-12 17-12s10 8 16 8"/><circle r="2.6" cx="34" cy="4" fill="#94dafa" stroke="none"/></svg>
 CoDSplat</a><i></i><h1>Novel views</h1></div>
-<div class="row heading"><span class="meta" id="headline"></span><a class="link" id="turns" href="turns.html?lang=en" title="WaterSplatting and CoDSplat at matched poses">Camera turns</a><a class="link" id="overview" aria-label="Play the 54-second overview" data-bytes="14361259" title="Watch all eight scenes with and without water" target="_blank" rel="noopener" href="media/overview.mp4"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2l14 8L4 18Z"/></svg>54 s reel</a>
+<div class="row heading"><span class="meta" id="headline"></span><a class="link" id="overview" data-bytes="14182083" title="Watch all eight scenes with and without water" target="_blank" rel="noopener" href="media/overview.mp4?v=grid-2"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2l14 8L4 18Z"/></svg>54 s reel</a>
 <button id="linkFrame" aria-label="Copy frame link" title="Copy frame link"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 15 6-6M10 6l1.5-1.5a5.65 5.65 0 1 1 8 8L18 14M14 18l-1.5 1.5a5.65 5.65 0 1 1-8-8L6 10"/></svg><span>Share</span></button>
 <a id="language" class="link" href="viewer.html" lang="zh-Hans" aria-label="切换到中文">中文</a>
 </div></header>
@@ -118,7 +118,7 @@ CoDSplat</a><i></i><h1>Novel views</h1></div>
 <details id="series">
  <summary>Three frames<span class="overline" id="seriesContext"></span></summary>
  <div class="row sequenceBar">
-  <div class="seg" role="group" aria-label="Comparison range"><button id="compareArc" title="Start, peak and end">Full view</button><button id="compareDetail" title="Crop one second before and after the focus frame">Crop ±1 s</button></div>
+  <div class="seg" role="group" aria-label="Comparison range"><button id="compareArc" title="Start, peak and end">Full view</button><button id="compareDetail" title="Compare the crop before, at and after the focus frame">Three crops</button></div>
   <div class="seg" aria-label="Select a shot"><button id="take0">Shot 01</button><button id="take1">Shot 02</button></div>
   <select id="against" aria-label="Choose the reference for the three frames"></select>
   <span id="seriesTip">Reference on top and CoDSplat below. Select a column to revisit the matching frame.</span>
@@ -132,20 +132,20 @@ CoDSplat</a><i></i><h1>Novel views</h1></div>
 <details id="explain">
  <summary>Selection, camera geometry and controls</summary>
  <p><strong>From photographed poses to novel views</strong> The 16 paths start and end at photographed poses. Eleven connect two poses and five return to their starting point. We add horizontal rotation to the moving camera, with a peak of 5° to 16°. Eleven paths also include pitch. Each method renders the same 119 intermediate poses. The crop replays 81 of these frames. The curves show only the added rotation. The angle beside a photo ID measures the difference from that photograph.</p>
- <p><strong>Pose verification</strong> We checked 683 training poses and 99 held-out poses registered in COLMAP. All 1,904 intermediate samples differ from every original pose in their own scene, using thresholds of 0.001% of reference depth and 0.001° for a match. With thresholds of 1% and 1°, 304 samples fall close to an original view and 1,600 exceed at least one threshold. This checks camera geometry only.</p>
- <p><strong>Photo</strong> We choose a nearby photograph by camera position and orientation. Of 112 photos used, 88 are training images and 24 are held out. Only the two endpoints of each full shot have a pose-matched underwater photograph. Intermediate frames and crops have parallax. The water-removed view reuses the underwater photos for reference and has no photographic ground truth.</p>
+ <p><strong>Pose verification</strong> We checked 683 training poses and 99 held-out poses registered in COLMAP. All 1,904 intermediate samples differ from every original pose in their own scene, using thresholds of 0.001% of reference depth and 0.001° for a match. With thresholds of 1% and 1°, 305 samples fall close to an original view and 1,599 exceed at least one threshold. This checks camera geometry only.</p>
+ <p><strong>Photo</strong> We choose a nearby photograph by camera position and orientation. Of 104 photos used, 79 are training images and 25 are held out. Only the two endpoints of each full shot have a pose-matched underwater photograph. Intermediate frames and crops have parallax. The water-removed view reuses the underwater photos for reference and has no photographic ground truth.</p>
  <p><strong>Photo changes and pose differences</strong> Photos are resized or cropped to match the framing. There is no interpolation, inpainting or reprojection. A photo can hold over many frames, then cut to another. Ticks show changes. We minimize the sum of squared normalized camera distance and squared relative 3D angle in radians. Camera distance is divided by the reference depth for the shot. Image similarity plays no role.</p>
  <p><strong>Camera diagram</strong> The solid green camera is the render. The dashed blue one is the nearest photograph. At a matching endpoint they coincide. The circle and square mark the start and end. A return trip ends at the circle. The cone shows the field of view. Open the path, drag to rotate or double-click to reset. In top view, up is the initial forward direction. The camera positions, rotations and fields of view come from the rendering poses. Each path has its own scale and the icon sizes are illustrative. Drag a curve to seek or select Peak to jump to the middle. The diagram is an interactive overlay on the page.</p>
  <p id="selection"></p>
  <p><strong>Scene and method order</strong> The order follows Table II and Figure 4. The first four scenes are from SeaThru-NeRF and the final four from IHUS. The top-left tile is an underwater photo. The other seven tiles follow row order. Ours (CoDSplat) is at bottom right.</p>
  <p><strong>Rendering setup</strong> Each method uses a fixed checkpoint. CoDSplat uses a native 20,000-step render with DCR, AWP and WFS, without dual-reference blending. The seven methods share intrinsics, extrinsics, timing and crop. A shot contains 121 full frames followed by a cropped replay of frames 20–100, numbered from zero. The cut to the crop does not add new viewpoints.</p>
- <p><strong>Water removal</strong> Six methods provide native outputs without water. CoDSplat shows the render before attenuation and backscatter. Some views retain a blue or green cast. 3DGS only provides RGB and stays in its original tile as a reference. The crops differ slightly in Japanese Gardens shot 02 and Coral Patch shot 01. The two-version display aligns these replays to their common field of view.</p>
+ <p><strong>Water removal</strong> Six methods provide native outputs without water. CoDSplat shows the render before attenuation and backscatter. Some views retain a blue or green cast. 3DGS only provides RGB and stays in its original tile as a reference. Both versions use the same crop for every replay.</p>
  <p><strong>What to look for</strong> Follow a fixed edge of coral or sand. Check whether streaks, occlusions or gaps sweep across that edge when the camera turns. Some methods have dark areas at the initial pose. Brightness and color differences alone do not measure view consistency. Selected examples cannot establish an overall ranking or replace quantitative evaluation.</p>
- <p><strong>Controls</strong> Click any reference or press G for a photo comparison. Prev and Next beside the photo ID skip to a different photo. Match alternates between photographed endpoints. The two-version display shows the same pose with and without water. The arrow keys step by one frame. Space toggles playback, W changes the medium, R toggles the crop, F toggles full screen and 1–8 switch scenes. Three frames compares the start, peak and end, or crops one second before and after a selected frame. Click a frame to seek. Tour plays one crop from each scene.</p>
+ <p><strong>Controls</strong> Click any reference or press G for a photo comparison. Prev and Next beside the photo ID skip to a different photo. Match alternates between photographed endpoints. The two-version display shows the same pose with and without water. The arrow keys step by one frame. Space toggles playback, W changes the medium, R toggles the crop, F toggles full screen and 1–8 switch scenes. Three frames compares the start, peak and end, or the crop before, at and after the selected frame. Click a frame to seek. Tour plays one crop from each scene.</p>
  <p id="record"></p>
 </details></main>
 <footer><div class="foot"><span id="footerMeta"></span><div class="row"><a id="linkWet" target="_blank" rel="noopener" class="link">With water MP4 ↗</a><a id="linkDry" target="_blank" rel="noopener" class="link">Without water MP4 ↗</a></div></div></footer>
-<noscript><a href="media/overview.mp4">54 s reel</a></noscript>
+<noscript><a href="media/overview.mp4?v=grid-2">54 s reel</a></noscript>
 <dialog id="watchMix" aria-labelledby="mixTitle">
  <div class="mixTop"><div><small>CoDSplat / Novel views in motion</small><h2 id="mixTitle">Eight scenes</h2></div>
  <div class="row"><a id="saveMix" class="link" href="#save">Save MP4 ↓</a><button id="exitMix" autofocus aria-label="Close overview">Close ×</button></div></div>
@@ -159,6 +159,6 @@ CoDSplat</a><i></i><h1>Novel views</h1></div>
 <div id="notification" role="status"></div>
 <dialog id="copyPanel" aria-labelledby="copyTitle"><div class="row"><b id="copyTitle">Copy this link</b><button id="copyDismiss" aria-label="Close">×</button></div>
 <input id="copyValue" aria-labelledby="copyTitle" readonly></dialog>
-<script src="assets/poses.js"></script>
-<script src="assets/viewer.js?v=turns1"></script>
+<script src="assets/poses.js?v=grid-2"></script>
+<script src="assets/viewer.js?v=grid-2"></script>
 </body></html>

@@ -518,7 +518,7 @@ $('rigLarge').onclick=()=>{
  if(railPanel.getBoundingClientRect().top<0)railPanel.scrollIntoView({block:'start'})
 }
 
-function sourceLink(s){return s}
+function sourceLink(s){return s+'?v=grid-2'}
 
 if($('overview')){
  const link=$('overview'),dialog=$('watchMix'),film=$('mixVid'),file=link.getAttribute('href')
@@ -592,7 +592,7 @@ if($('overview')){
  link.removeAttribute('target')
  link.setAttribute('aria-haspopup','dialog')
  link.setAttribute('aria-controls','watchMix')
- $('saveMix').href=file;$('saveMix').download=decodeURIComponent(file).split('/').at(-1)
+ $('saveMix').href=file;$('saveMix').download=decodeURIComponent(new URL(file,document.baseURI).pathname.split('/').at(-1))
  link.onclick=e=>{
   e.preventDefault()
   endTours();stop()
@@ -778,11 +778,16 @@ function renderScene(){
    cuts.append(link)
   }
   const card=document.createElement('article')
-  card.innerHTML='<h3><span class="k">'+fmt(j+1)+'</span>'+p.focus+'</h3><p>'+guide[1]+tx("</p><div class=\"row\"><button>定帧　","</p><div class=\"row\"><button>Still ")+second(cue)+tx(" s</button><button>对照 "," s</button><button>Compare ")+keyLabel(guide[0])+tx("</button><button>回放局部</button></div>","</button><button>Replay crop</button></div>")
-  const [hold,both,zoom]=card.querySelectorAll('button')
-  hold.onclick=()=>{endTours();refreshSeries(j,guide[0]);selection=guide[0];labelPair();jump(cue,false)}
-  both.onclick=()=>{endTours();refreshSeries(j,guide[0]);selection=guide[0];view='duo';viewState();jump(cue+101,false)}
-  zoom.onclick=()=>{endTours();refreshSeries(j,guide[0]);selection=guide[0];labelPair();jump(n0+121,true)}
+  card.innerHTML='<h3><span class="k">'+fmt(j+1)+'</span>'+p.focus+'</h3><p>'+guide[1]+'</p><div class="row"><button>'+tx("全幅定帧 ","Full frame ")+second(cue)+' s</button><button>'+tx("局部定帧","Crop frame")+'</button><button>'+tx("回放局部","Replay crop")+'</button></div>'
+  const [hold,detail,zoom]=card.querySelectorAll('button')
+  function inspect(n,run=false){
+   endTours()
+   refreshSeries(j)
+   jump(n,run)
+  }
+  hold.onclick=()=>inspect(cue)
+  detail.onclick=()=>inspect(cue+101)
+  zoom.onclick=()=>inspect(n0+121,true)
   notes.append(card)
  }
  $('record').textContent=unit.title+tx(" 检查了 "," · ")+unit.search+tx(" 条候选路线。"," paths considered. ")+unit.paths.map((a,i)=>tx("镜头 ","Shot ")+fmt(i+1)+'　'+a.start+' → '+a.end+tx("，相对偏航 ",", yaw ")+a.yaw+tx("°，俯仰 ","°, pitch ")+a.pitch+'°。').join(' ')
@@ -955,7 +960,6 @@ function switchTo(k,m,n,run=false,keep=false){
  if(!keep)endTours()
  const changed=k!==index
  index=k;unit=items[index];mode=m
- $('turns').hash='scene='+encodeURIComponent(unit.key)
  if(view==='grid'||(changed&&selection!==7))selection=unit.notes[mode][shot(n)][0]
  renderScene();jump(n,run)
  if(tray.open&&(sampleScene!==unit||sampleMode!==mode))refreshSeries(shot(n))
@@ -1010,7 +1014,10 @@ function refreshSeries(j=shot(frame),k=view==='grid'?unit.notes[mode][j][0]:sele
  disposeSeries()
  const arc=arcMode===null?chapter(frame)%2===0:arcMode
  const id=serial,sc=unit,m=mode,offset=j*202+(arc?0:101),at=sc.shots[j][m].cue,route=sc.paths[j]
- const positions=arc?[0,60,120]:[at-24,at,at+24]
+ // Early focus points can be less than one second into the 20–100 crop.
+ const stepFrames=Math.min(24,at-20,100-at)
+ const gap=Number((stepFrames/24).toFixed(2))
+ const positions=arc?[0,60,120]:[at-stepFrames,at,at+stepFrames]
  const labelTurn=[(route.yaw<0?tx("左转 ","left "):tx("右转 ","right "))+Math.abs(route.yaw)+'°',route.pitch?(route.pitch<0?tx("低头 ","down "):tx("抬头 ","up "))+Math.abs(route.pitch)+'°':''].filter(Boolean).join('、')
  press('compareArc',arc);press('compareDetail',!arc)
  $('seriesTip').textContent=k===7?tx("上排为有水实拍，仅全幅首尾与渲染机位重合。下排为 CoDSplat。","The underwater photo is above CoDSplat. Only the endpoints have a matching pose."):arc?tx("全幅渲染　·　中间一帧额外","Full view · added turn at peak ")+labelTurn+tx("。点图查看。",". Click a frame to inspect."):tx("上排为对照模型，下排为 CoDSplat。点图回到对应的局部回放。","Reference above, CoDSplat below. Click a frame to jump to the crop.")
@@ -1052,7 +1059,7 @@ function refreshSeries(j=shot(frame),k=view==='grid'?unit.notes[mode][j][0]:sele
    if(frameAt(video)!==n||video.videoWidth!==sc.width||video.videoHeight!==sc.height)return
    const col=document.createElement('button'),top=document.createElement('b')
    col.dataset.frame=n
-   top.textContent=(arc?[tx("起点机位","Start"),tx("新视角 · 最大摆幅","Peak turn"),route.start===route.end?tx("回到起点","Return"):tx("终点机位","End")]:[tx("前 1 秒","−1 s"),tx("观察帧","Focus"),tx("后 1 秒","+1 s")])[step]+'　·　'+second(n)+' s'
+   top.textContent=(arc?[tx("起点机位","Start"),tx("新视角 · 最大摆幅","Peak turn"),route.start===route.end?tx("回到起点","Return"):tx("终点机位","End")]:[tx("前 "+gap+" 秒","−"+gap+" s"),tx("观察帧","Focus"),tx("后 "+gap+" 秒","+"+gap+" s")])[step]+'　·　'+second(n)+' s'
    col.title=tx("在","In ")+(arc?tx("全幅","Full view"):tx("局部回放","Crop"))+tx("中并排查看第 "," compare frame ")+src+tx(" 帧"," ")
    col.append(top)
    for(const method of [k,6]){
@@ -1164,7 +1171,7 @@ document.addEventListener('keydown',e=>{
 })
 for(const [i,card] of items.entries()){
  const el=document.createElement('button')
- el.innerHTML='<img alt="" src="images/'+fmt(i+1)+'.webp"><span class="num">'+fmt(i+1)+'</span><strong>'+card.title+'</strong>'
+ el.innerHTML='<img alt="" src="images/'+fmt(i+1)+'.webp?v=grid-2"><span class="num">'+fmt(i+1)+'</span><strong>'+card.title+'</strong>'
  el.title=(i<4?'SeaThru-NeRF':'IHUS')+'　/　'+card.title+tx("　·　按 "," · Press ")+(i+1)+tx(" 切换"," to switch")
  el.setAttribute('aria-label',fmt(i+1)+' '+card.title+'，'+(i<4?'SeaThru-NeRF':'IHUS'))
  el.setAttribute('aria-keyshortcuts',String(i+1))

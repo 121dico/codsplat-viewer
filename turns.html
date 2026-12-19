@@ -1,117 +1,31 @@
 <!doctype html>
-<html lang="zh-Hans">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#061820">
-  <title>WaterSplatting 与 CoDSplat · 新视角转向细节</title>
-  <meta name="description" content="在八个水下场景中逐帧观察 WaterSplatting 与 CoDSplat 的转向细节。可切换有水与无水，查看七种方法的相同机位。">
-  <meta property="og:title" content="WaterSplatting &amp; CoDSplat · Camera turns">
-  <meta property="og:description" content="Inspect streaks and occlusions in eight selected underwater camera paths. Compare identical regions at the same frame, or view all seven methods.">
-  <meta property="og:image" content="https://121dico.github.io/codsplat-viewer/images/bluewater.jpg">
-  <meta property="og:url" content="https://121dico.github.io/codsplat-viewer/turns.html">
-  <meta property="og:type" content="website">
-  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/turns.css">
-  <script defer src="assets/turns.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>CoDSplat · 七模型同屏</title>
+  <script>
+    // Keep previously shared scene links on the same camera sample in shot 01.
+    const defaults = new Map([
+      ['cur', ['dry', 60]], ['iui', ['dry', 60]], ['jp', ['dry', 45]], ['pan', ['dry', 60]],
+      ['1', ['wet', 60]], ['2', ['dry', 30]], ['3', ['wet', 60]], ['4', ['dry', 45]]
+    ])
+    const query = new URLSearchParams(location.search)
+    const params = new URLSearchParams(location.hash.slice(1))
+    const target = new URL(query.get('lang') === 'en' ? 'viewer-en.html' : 'viewer.html', location.href)
+    const scene = params.get('scene')
+    if (defaults.has(scene)) {
+      const [medium, focus] = defaults.get(scene)
+      const mode = ['wet', 'dry'].includes(params.get('mode')) ? params.get('mode') : medium
+      const sample = params.get('f')
+      const f = sample && Number.isFinite(Number(sample)) ? Math.max(0, Math.min(120, Math.round(Number(sample)))) : focus
+      target.hash = new URLSearchParams({scene, mode, f})
+    }
+    location.replace(target.href)
+  </script>
 </head>
 <body>
-<svg id="icons" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true">
-  <symbol id="arr" viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7"/></symbol>
-  <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
-  <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v13M6 10l6 6 6-6M3 16v4h18v-4"/></symbol>
-  <symbol id="link" viewBox="0 0 24 24"><path d="m9 15 6-6M10 6l1.5-1.5a5.65 5.65 0 1 1 8 8L18 14M14 18l-1.5 1.5a5.65 5.65 0 1 1-8-8L6 10"/></symbol>
-  <symbol id="playIcon" viewBox="0 0 24 24"><path d="M6 4.6Q6 3.1 7.4 3.8L20 11.2Q21.4 12 20 12.8L7.4 20.2Q6 20.9 6 19.4Z" stroke="none" fill="currentColor"/></symbol>
-  <symbol id="pauseIcon" viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke-width="3.5"/></symbol>
-  <symbol id="stepIcon" viewBox="0 0 24 24"><path d="m6 5 10 7-10 7ZM19 5v14"/></symbol>
-  <symbol id="pin" viewBox="0 0 24 24"><path d="m12 3 9 9-9 9-9-9Z"/><circle cx="12" cy="12" r="2" fill="currentColor"/></symbol>
-  <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></symbol>
-  <symbol id="shrink" viewBox="0 0 24 24"><path d="M4 9h5V4M20 9h-5V4M9 20v-5H4m11 5v-5h5"/></symbol>
-  <symbol id="loop" viewBox="0 0 24 24"><path d="M3 11V9a3 3 0 0 1 3-3h14l-3-3M21 13v2a3 3 0 0 1-3 3H4l3 3M20 6l-3 3M4 18l3-3"/></symbol>
-  <symbol id="gridIcon" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
-  <symbol id="pairIcon" viewBox="0 0 24 24"><path d="M2 5h8v14H2zM14 5h8v14h-8z"/></symbol>
-  <symbol id="swipeIcon" viewBox="0 0 24 24"><path d="M12 3v18M7 8l-4 4 4 4m10-8 4 4-4 4"/></symbol>
-</svg>
-<header class="wrap head">
-  <a class="logo" id="home" href="./"><img src="assets/mark.svg" width="36" height="36" alt="">CoDSplat</a>
-  <nav>
-    <a id="viewer" href="viewer.html" data-en="Comparison player">七模型播放器</a>
-    <a href="media/turns/turns.mp4" class="reel" download="CoDSplat-camera-turns.mp4"><svg><use href="#save"/></svg><span data-en="40 s reel">40 秒合集</span></a>
-    <a href="?lang=en" id="lang" aria-label="Switch to English" lang="en">EN</a>
-  </nav>
-</header>
-<main class="wrap">
-  <div class="title">
-    <div><div class="kicker"><i></i><span data-en="Novel views / Camera turns">新视角偏移 / 转向细节</span></div>
-    <h1>WaterSplatting <span>×</span> CoDSplat</h1></div>
-    <p data-en="Selected camera turns where streaks or occlusions are visible in WaterSplatting. Both crops use the same pose, frame and scale.">这里选取 WaterSplatting 出现拉丝或遮挡的转向片段。两侧使用相同的机位、帧号和放大比例。</p>
-  </div>
-  <noscript>请启用 JavaScript 逐帧观看，或<a href="media/turns/turns.mp4">直接播放八场景合集 / Play the eight scenes</a>。</noscript>
-  <nav id="shots" aria-label="选择场景" data-label="Choose a scene"></nav>
-  <section id="player" aria-labelledby="scene">
-    <div class="titlebar">
-      <div class="scene-row">
-        <b id="number">01</b><h2 id="scene">Curasao</h2><span id="motion"></span>
-        <div class="arrows"><button id="back" class="reverse" aria-label="上一个场景" data-label="Previous scene"><svg><use href="#arr"/></svg></button><button id="next" aria-label="下一个场景" data-label="Next scene"><svg><use href="#arr"/></svg></button></div>
-      </div>
-      <div class="groups">
-        <div class="group" role="group" aria-label="渲染方式" data-label="Medium">
-          <button id="wet" data-en="With water">有水</button><button id="dry" data-en="Without water">无水</button>
-        </div>
-        <div class="group" role="group" aria-label="对比方式" data-label="Comparison">
-          <button id="pair"><svg><use href="#pairIcon"/></svg><span data-en="Pair">并排</span></button>
-          <button id="swipe"><svg><use href="#swipeIcon"/></svg><span data-en="Wipe">滑动</span></button>
-          <button id="grid"><svg><use href="#gridIcon"/></svg><span data-en="All seven">七模型</span></button>
-        </div>
-      </div>
-    </div>
-    <div id="stage" data-view="pair">
-      <video id="clip" playsinline muted preload="metadata" aria-hidden="true" disablepictureinpicture></video>
-      <div id="detail">
-        <figure><figcaption>WaterSplatting</figcaption><canvas id="ws" width="928" height="432" role="img" aria-label="WaterSplatting"></canvas></figure>
-        <figure><figcaption>CoDSplat</figcaption><canvas id="ours" width="928" height="432" role="img" aria-label="CoDSplat"></canvas></figure>
-        <div class="split"><b><svg><use href="#swipeIcon"/></svg></b></div>
-        <input id="cut" type="range" min="0" max="100" value="50" aria-label="WaterSplatting 画面占比" data-label="WaterSplatting share of the frame">
-      </div>
-      <div id="loading" role="status" hidden></div>
-      <div id="issue" hidden><span data-en="Cannot load video.">视频加载失败。</span><button id="retry" data-en="Retry">重新加载</button><a id="file" data-en="Open MP4">打开 MP4</a></div>
-    </div>
-    <div class="controls">
-      <button id="play" class="play"><svg><use href="#playIcon"/></svg></button>
-      <button id="prev" class="reverse step" aria-label="上一帧" data-label="Previous frame"><svg><use href="#stepIcon"/></svg></button>
-      <button id="forward" class="step" aria-label="下一帧" data-label="Next frame"><svg><use href="#stepIcon"/></svg></button>
-      <div class="timeline"><input type="range" min="0" max="120" step="1" value="60" id="seek" aria-label="视频帧" data-label="Frame"><i></i></div>
-      <output id="count" for="seek">061 / 121</output>
-      <button id="mark"><svg><use href="#pin"/></svg><span data-en="Key frame">观察帧</span></button>
-      <select id="rate" aria-label="播放速度" data-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select>
-      <button id="repeat" aria-pressed="true"><svg><use href="#loop"/></svg><span data-en="Loop">单段循环</span></button>
-      <button id="full"><svg><use href="#expand"/></svg></button>
-    </div>
-    <div class="description">
-      <div><strong id="point"></strong><span id="note"></span></div>
-      <button id="copy"><svg><use href="#link"/></svg><span data-en="Copy frame link">复制此帧链接</span></button>
-    </div>
-    <div id="message" role="status"></div>
-    <div id="manual" hidden><input readonly aria-label="当前帧网址" data-label="Frame URL"><button id="closeManual" data-en="Close">关闭</button></div>
-  </section>
-  <section id="strip" aria-labelledby="stripTitle">
-    <div class="stripHead">
-      <h2 id="stripTitle" data-en="Across the turn">转向前后</h2>
-      <p data-en="WaterSplatting above, CoDSplat below. Select a frame to inspect it.">上排 WaterSplatting，下排 CoDSplat。点击任一时刻回到对应帧。</p>
-    </div>
-    <div id="stills"></div>
-    <div class="destinations"><span id="route"></span><a id="original" href="viewer.html"><span></span><svg><use href="#out"/></svg></a></div>
-  </section>
-  <details id="protocol">
-    <summary data-en="Selection, camera paths and references">片段选择、相机轨迹与实拍参照</summary>
-    <p data-en="We previewed 616 paths with six Gaussian methods, then chose one path per scene where WaterSplatting showed a visible artifact. All seven methods share each camera pose and intrinsics. Four paths also appear in the main player. These examples do not measure how often artifacts occur or rank the methods.">先用六种高斯方法预览 616 条候选轨迹，再按 WaterSplatting 的可见伪影为每个场景选一条。七种方法逐帧共用相机位姿和内参。其中四条轨迹也在主播放器中。这些案例只作定性观察，无法据此判断伪影出现频率或整体排名。</p>
-    <p data-en="Each take has 121 frames at 24 fps. The camera moves and turns between two captured poses, sometimes returning to its starting pose. All 119 intermediate frames are novel views. The gold corners in the seven-method view mark the same fixed region enlarged below. Switching the water medium keeps the frame and crop.">每段 121 帧，24 帧每秒。相机从实拍机位出发，边移动边转向，部分镜头会回到起点。首尾对应实拍机位，中间 119 帧均为新视角。七模型视图中的金色角标标出下方放大的区域。切换有水与无水时，帧号和取景框保持一致。</p>
-    <p data-en="The first tile shows a real underwater photograph. Intermediate views use the nearest available photo by position and orientation and may jump or show parallax. There is no captured water-free ground truth. In water-free mode, 3DGS is shown as an RGB reference.">七模型视图左上角是有水实拍。中间帧按位置和朝向匹配邻近照片，可能出现跳切与视差。无水没有对应实拍真值，3DGS 在无水模式下只作 RGB 参照。</p>
-    <p data-en="Use the space bar to play or pause, the left and right arrows to step, K for the key frame and 1–8 to change scenes. Turn off Loop to advance automatically.">空格播放或暂停，左右方向键逐帧查看，K 跳到观察帧，数字 1 至 8 切换场景。关闭单段循环即可顺序连播。</p>
-  </details>
-</main>
-<footer class="wrap"><a href="./" id="return"><svg class="reverse"><use href="#arr"/></svg><span data-en="CoDSplat home">返回 CoDSplat 首页</span></a><a href="media/turns/turns.mp4" id="movie"><span data-en="Play the full reel · 40 s">播放八场景合集 · 40 秒</span><svg><use href="#out"/></svg></a></footer>
+  <a href="viewer.html">七模型同屏</a> · <a href="viewer-en.html">Compare all seven methods</a>
 </body>
 </html>
