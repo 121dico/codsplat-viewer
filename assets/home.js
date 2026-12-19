@@ -19,7 +19,7 @@
     document.querySelector('meta[name="description"]').content = document.querySelector('meta[property="og:description"]').content
     document.querySelectorAll('[data-en]').forEach(el => el.textContent = el.dataset.en)
     document.querySelectorAll('[data-aria]').forEach(el => el.setAttribute('aria-label', el.dataset.aria))
-    document.querySelectorAll('[data-viewer]').forEach(el => el.href = player)
+    document.querySelectorAll('[data-viewer]').forEach(el => el.href = player + el.hash)
     $('lang').querySelector('span').textContent = '中文'
     $('lang').setAttribute('aria-label','切换到中文')
   }
@@ -85,7 +85,7 @@
     const button = document.createElement('button')
     button.className = 'scene'
     button.innerHTML = '<small>' + pad(i+1) + '</small><img width="75" alt="" src="images/' + pad(i+1) +
-        '.webp?v=grid-2"><span></span><svg aria-hidden="true"><use href="#i-arr"/></svg>'
+        '.webp?v=grid-3"><span></span><svg aria-hidden="true"><use href="#i-arr"/></svg>'
     button.querySelector('span').textContent = name
     button.setAttribute('aria-label',pad(i+1) + ' ' + name + ' · ' + (i<4 ? 'SeaThru-NeRF':'IHUS'))
     button.onclick = () => { if (index !== i) choose(i,0,60,cut) }
@@ -206,7 +206,7 @@
     pending = n
     if (!current || movie.error) {
       busy()
-      current = 'media/' + pad(index+1) + '-' + (shot+1) + '.mp4?v=grid-2'
+      current = 'media/' + pad(index+1) + '-' + (shot+1) + '.mp4?v=grid-3'
       movie.muted = true
       movie.src = current
       movie.preload = 'auto'
@@ -239,7 +239,7 @@
   async function posters(key,token) {
     const pics = ['wet','dry'].map(type => {
       const img = new Image()
-      img.src = 'images/' + key + '-' + type + '.webp?v=grid-2'
+      img.src = 'images/' + key + '-' + type + '.webp?v=grid-3'
       return img
     })
     try {

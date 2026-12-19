@@ -518,7 +518,7 @@ $('rigLarge').onclick=()=>{
  if(railPanel.getBoundingClientRect().top<0)railPanel.scrollIntoView({block:'start'})
 }
 
-function sourceLink(s){return s+'?v=grid-2'}
+function sourceLink(s){return s+'?v=grid-3'}
 
 if($('overview')){
  const link=$('overview'),dialog=$('watchMix'),film=$('mixVid'),file=link.getAttribute('href')
@@ -1171,7 +1171,7 @@ document.addEventListener('keydown',e=>{
 })
 for(const [i,card] of items.entries()){
  const el=document.createElement('button')
- el.innerHTML='<img alt="" src="images/'+fmt(i+1)+'.webp?v=grid-2"><span class="num">'+fmt(i+1)+'</span><strong>'+card.title+'</strong>'
+ el.innerHTML='<img alt="" src="images/'+fmt(i+1)+'.webp?v=grid-3"><span class="num">'+fmt(i+1)+'</span><strong>'+card.title+'</strong>'
  el.title=(i<4?'SeaThru-NeRF':'IHUS')+'　/　'+card.title+tx("　·　按 "," · Press ")+(i+1)+tx(" 切换"," to switch")
  el.setAttribute('aria-label',fmt(i+1)+' '+card.title+'，'+(i<4?'SeaThru-NeRF':'IHUS'))
  el.setAttribute('aria-keyshortcuts',String(i+1))
@@ -1179,11 +1179,38 @@ for(const [i,card] of items.entries()){
 }
 const total=items.reduce((n,a)=>n+a.bytes,0)+Number($('overview')?.dataset.bytes||0)
 $('headline').textContent=fmt(N)+tx(" 个场景　/　07 个模型　/　24 FPS"," scenes / 07 methods / 24 FPS")
-$('selection').innerHTML=tx("<strong>视角选择</strong>　从八个场景的 99 个留出机位中选取起点和终点，生成 616 条不同的候选路线。先用六种高斯模型做稀疏预览，挑出其他方法出现明显拉丝或遮挡、CoDSplat 相对稳定的片段。随后在每条选中路线上为全部七种方法逐帧渲染。每个场景保留两组完整运动，先看全幅，再看局部。","<strong>Selection</strong> The endpoints come from 99 held-out poses across the eight scenes. We previewed 616 candidate paths with six Gaussian methods at sparse intervals and selected cases where other methods showed streaks or occlusions while CoDSplat stayed relatively stable. We then rendered all seven methods at every frame on the chosen paths. Each scene contains two complete shots with cropped replays.")
+$('selection').innerHTML=tx("<strong>视角选择</strong>　从八个场景的 99 个留出机位中选取起点和终点，共检查 1496 条候选轨迹。先用六种高斯方法预览 616 条候选轨迹，另用 WaterSplatting 和 CoDSplat 的有水渲染预览 880 条轨迹。选片时特别关注 WaterSplatting 出现拉丝、遮挡或局部细节缺失，而 CoDSplat 相对稳定的片段。对入选的 16 条轨迹，七种方法均按同一相机路径逐帧渲染，先播放全幅，再用相同范围回放局部。这些定向选取的案例不能代表全部视角的表现。","<strong>Selection</strong> The endpoints come from 99 held-out poses across eight scenes. We screened 1496 paths in total. We previewed 616 paths with six Gaussian methods and 880 additional paths with underwater renders from WaterSplatting and CoDSplat. We looked for cases where WaterSplatting showed streaks, occlusions or missing detail while CoDSplat remained relatively stable. All seven methods rendered every frame on each of the 16 selected paths. Each full view is followed by the same crop across methods. This targeted selection cannot establish an overall ranking.")
 $('footerMeta').textContent=(items[0].width===1920?tx("轻量预览","Web preview"):tx("高清母版","Full resolution"))+'　·　'+items[0].width+' px　·　'+(N*2)+tx(" 条分场景视频"," scene videos")+($('overview')?tx(" + 总览"," + overview"):'')+'　·　'+(total/1e6).toFixed(1)+' MB'
-let params=new URLSearchParams(location.hash.slice(1)),first=items.findIndex(a=>a.key===params.get('scene')),initial=Math.max(0,first)
-let at=Number(params.get('f')||'0')
-switchTo(initial,params.get('mode')==='dry'?'dry':'wet',Number.isFinite(at)?clamp(at):0)
+const params = new URLSearchParams(location.hash.slice(1))
+// A shared replay stays on the seven-method grid. Ordinary frame links stay paused.
+function openReplay(params, sameTab = false) {
+ const match = items.findIndex(scene => scene.key === params.get('scene'))
+ const gridLink = match >= 0 && !params.has('view') && !params.has('strip') && !params.has('track')
+ // A new grid link can open in the same tab. Leave guide anchors alone.
+ if (sameTab) {
+  if (!gridLink) return
+  view = 'grid'
+  endTours()
+ }
+ const initial = Math.max(0, match)
+ const at = Number(params.get('f') || 0)
+ const playMode = gridLink ? params.get('play') : null
+ const loopLink = playMode === 'loop'
+ const tourLink = playMode === 'tour'
+ const firstFrame = tourLink ? items[initial].notes.pick * 202 + 121 : (Number.isFinite(at) ? clamp(at) : 0)
+ if (loopLink) loop = chapter(firstFrame)
+ if (tourLink) remaining = N
+ const replay = loopLink || tourLink
+ const autoplay = replay && !matchMedia('(prefers-reduced-motion: reduce)').matches
+ switchTo(initial, params.get('mode') === 'dry' ? 'dry' : 'wet', firstFrame, autoplay, replay)
+ if (replay) requestAnimationFrame(() => {
+  const box = $('work')
+  const focus = box.offsetHeight + 20 <= innerHeight ? box : deck
+  focus.scrollIntoView({block:'nearest', behavior:'instant'})
+ })
+}
+openReplay(params)
+window.addEventListener('hashchange', () => openReplay(new URLSearchParams(location.hash.slice(1)), true))
 if(['0','1','2','3','4','5','7'].includes(params.get('pair')))selection=Number(params.get('pair'))
 if(params.get('view')==='photo'){selection=7;viewTo('duo')}
 if(params.get('view')==='duo'||params.get('view')==='still')viewTo(params.get('view'))
