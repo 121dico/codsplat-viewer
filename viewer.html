@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-Hans" data-mode="wet">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>CoDSplat · 新视角偏移</title>
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/viewer.css">
+<meta name="description" content="八个水下场景的七模型对比。查看同帧的有水和无水结果、邻近实拍与相机运动。">
+<meta name="theme-color" content="#07111a">
+<meta property="og:title" content="CoDSplat · 七模型新视角对比">
+<meta property="og:description" content="八个水下场景的七模型对比。查看同帧的有水和无水结果、邻近实拍与相机运动。">
+<meta property="og:image" content="https://121dico.github.io/codsplat-viewer/images/bluewater.jpg">
+<link rel="alternate" hreflang="zh-Hans" href="viewer.html">
+<link rel="alternate" hreflang="en" href="viewer-en.html">
+</head>
+<body>
+<header>
+<div class="brand"><a id="home" aria-label="返回首页的同帧对照" title="返回首页" href="./">
+<svg viewBox="0 0 42 34" aria-hidden="true" fill="none" stroke="#84eed0" stroke-width="2.4" stroke-linecap="round"><path d="M3 18c6-1 10-12 19-12 8 0 11 8 17 8"/><path opacity=".85" d="M3 24c7-1 11-12 19-12 7 0 10 8 17 8"/><path opacity=".5" d="M5 30c6-1 10-12 17-12s10 8 16 8"/><circle r="2.6" cx="34" cy="4" fill="#94dafa" stroke="none"/></svg>
+CoDSplat</a><i></i><h1>新视角偏移</h1></div>
+<div class="row heading"><span class="meta" id="headline"></span><a class="link" id="overview" data-bytes="14361259" title="播放八场景有水与无水对比" target="_blank" rel="noopener" href="media/overview.mp4"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2l14 8L4 18Z"/></svg>54 秒总览</a>
+<button id="linkFrame" aria-label="复制此帧链接" title="复制此帧链接"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 15 6-6M10 6l1.5-1.5a5.65 5.65 0 1 1 8 8L18 14M14 18l-1.5 1.5a5.65 5.65 0 1 1-8-8L6 10"/></svg><span>复制链接</span></button>
+<a id="language" class="link" href="viewer-en.html" lang="en" aria-label="Switch to English">EN</a>
+</div></header>
+<main>
+<div class="orbit" aria-label="相机运动说明"><strong>移动中摆头 · 新视角渲染</strong><span>每段全幅首尾为实拍机位，中间 119 帧为移动中摆头的新视角。实拍按最近机位切换，不插帧。</span><output aria-live="off" id="offset"></output></div>
+<nav id="scenes" aria-label="按论文图 4 顺序选择场景"></nav>
+<section id="work" aria-label="多模型同步播放">
+ <div class="top">
+ <div class="flex"><button id="playTop" aria-label="播放当前场景" title="播放或暂停　空格"></button><h2 id="title"></h2>
+ <div id="media" class="seg" role="group" aria-label="切换有水和无水">
+ <button id="wet" title="同一时刻的有水渲染">有水</button><button id="dry" title="同一时刻的无水渲染">无水</button></div></div>
+ <div class="actions"><button id="trajectory" aria-controls="routePanel" aria-expanded="false" title="查看每帧的相机位置与朝向"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 18H5a3 3 0 1 1 0-6h14a3 3 0 1 0 0-6h-5"/><circle cx="10" cy="18" r="2.6"/><path d="m15 3-4 3 4 3"/></svg><span>相机</span>轨迹</button>
+ <div class="seg" role="group" aria-label="显示方式">
+ <button id="grid">七模型同屏</button><button id="duo">双模型放大</button><button id="still" title="同一机位对照有水与无水定帧">两版定帧</button></div>
+ <a href="#" id="open" class="link" target="_blank" rel="noopener">MP4<svg viewBox="0 0 24 24"><path d="M14 4h6v6M11 13l9-9M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a>
+ </div></div>
+ <section id="routePanel" hidden aria-label="当前镜头的相机路径与转角">
+ <div class="routeIntro">
+ <small id="motionKey"></small>
+ <b id="routeNow"></b>
+ <span id="routeIDs"></span>
+  <span id="gtLegend"><i>渲染机位</i><i>实拍机位</i></span>
+ <div class="row" id="railBtns">
+ <button id="atA" title="全幅第 0 帧">起点</button>
+ <button id="atM" title="全幅第 60 帧">最大摆幅</button>
+ <button id="atB" title="全幅第 120 帧">终点</button>
+ </div>
+ </div>
+ <div class="plotBox">
+ <div class="plotHead" id="camTabs"><button id="spaceTab" aria-pressed="true" title="三维轨迹，再点一次复位">空间</button><button id="planTab" aria-pressed="false">俯视</button><button id="rigLarge" aria-pressed="false" title="放大相机示意图">放大</button><span id="spaceTip">拖动旋转 · 双击复位</span></div><canvas id="camSpace3" tabindex="0" width="680" height="220" role="img" aria-label="当前机位的三维轨迹。拖动或方向键旋转示意图，双击或按 Home 键复位。"></canvas>
+ <svg id="routeCurve" role="img" aria-label="相机位置与镜头朝向在初始水平面上的投影" viewBox="0 0 340 104">
+ <g id="railBase"></g>
+ <path id="railPast" fill="none" stroke="#84eed0" stroke-linecap="round" stroke-width="2.5"/>
+ <g id="photoPoint" stroke="#78caff"><path d="M-6 -4 -14 -26 Q0 -34 14 -26 L6 -4Z" stroke-width="1.5" stroke-dasharray="3 2" fill="#5ca9ff" fill-opacity=".16"/><circle cx="0" cy="0" r="4.5" fill="#123047" stroke-width="1.75"/></g>
+  <g id="railPoint"><path d="M-6 -4 -14 -26 Q0 -34 14 -26 L6 -4Z" fill="#84eed0" fill-opacity=".22"/><path d="M0 0V-22M-4 -18 0 -23 4 -18" fill="none" stroke="#84eed0" stroke-width="2"/><circle r="5.5" fill="#84eed0" stroke="#07111a" stroke-width="2"/></g>
+ </svg>
+ </div>
+ <div class="plotBox">
+ <div class="plotHead"><b>叠加转角</b><span class="legendYaw">水平</span><span class="legendPitch">俯仰</span><span class="plotHint">点击定位</span></div>
+ <div id="chartTarget" title="点击或拖动曲线可定位到对应帧">
+ <svg id="turnChart" role="img" aria-label="横轴为第 0 至 120 帧，正角度表示右转或抬头，负角度表示左转或低头" viewBox="0 0 340 104" preserveAspectRatio="none">
+ <g id="railAngle"></g>
+ <path id="railTip" stroke="#f1f6fa" stroke-width="1.1" opacity=".87"/>
+ <circle id="yawDot" r="4.5" fill="#94dafa" stroke="#07111a" stroke-width="1.5"/>
+ <circle id="upDot" r="4.5" fill="#ffd490" stroke="#07111a" stroke-width="1.5"/>
+ </svg>
+ <input type="range" min="0" max="120" step="1" id="railSeek" aria-label="定位到当前镜头的帧">
+ </div></div>
+</section>
+<section id="gtBar" aria-label="当前实拍照片与渲染相机的匹配情况">
+ <canvas id="camPair" hidden width="400" height="144" role="button" tabindex="0" aria-controls="routePanel" title="绿实线为渲染机位，蓝虚线为实拍机位。点此展开" aria-label="绿色实线为渲染机位，蓝色虚线为实拍机位。点击展开三维轨迹"></canvas>
+ <div id="gtRead" aria-live="off">
+  <span id="gtSource"><strong id="gtKind"></strong><b id="gtKey"></b><span id="gtSplit"></span></span>
+  <div id="gtDeltaLine" title="相机中心间距占参考深度的百分比与两相机的三维旋转夹角。短线表示实拍换图位置。">
+   <span id="gtDelta"></span>
+   <span id="gtTicks" aria-hidden="true"></span>
+  </div>
+ </div>
+ <div id="gtControls">
+  <button id="gtPrev" class="outline" title="定位到本段上一张不同实拍的最后一帧">‹ 上一张</button>
+  <span id="gtStatus" title="当前段的实拍序号，往返时同一张照片可能重复出现"></span>
+  <button id="gtNext" class="outline" title="定位到本段下一张不同实拍的第一帧">下一张 ›</button>
+  <button id="gtAnchor" class="outline" title="跳到本镜头的全幅首帧或末帧，再次点击切换另一端">同机位</button>
+  <button id="gtCompare" aria-pressed="false" aria-keyshortcuts="G" title="实拍与 CoDSplat 同步放大，按 G 返回同屏">实拍对照</button>
+ </div>
+</section>
+ <div class="model" id="models" hidden><span>与 <b>CoDSplat</b> 对照　<select id="choose" aria-label="选择实拍或对照模型"></select></span><span id="pairHint"></span></div>
+ <div id="deck">
+ <video id="v" muted playsinline preload="auto" disablepictureinpicture aria-label="邻近实拍与同机位七模型对比" title="点击实拍或模型，与 CoDSplat 并排放大"></video>
+ <video id="other" muted playsinline preload="auto" aria-hidden="true" disablepictureinpicture></video>
+ <div id="compare" hidden>
+ <div class="unit"><h3 id="label0"></h3><canvas id="can0"></canvas></div>
+ <div class="unit"><h3 id="label1"></h3><canvas id="can1"></canvas></div>
+ <div class="unit" id="u2"><h3 id="label2"></h3><canvas id="can2"></canvas></div>
+ <div class="unit" id="u3"><h3 id="label3"></h3><canvas id="can3"></canvas></div>
+ </div>
+ <canvas id="camCard" width="940" height="624" tabindex="0" role="button" aria-controls="routePanel" aria-label="正在跟随相机位置与朝向，点击展开或收起三维轨迹" title="点此展开或收起三维相机轨迹"></canvas><div id="notice" role="status">正在读取七模型对比视频…</div>
+ </div>
+ <div class="under"><div class="row"><span id="where"></span><button id="match" title="镜内第 20 至 100 帧可以在全幅和局部间切换　R">同帧看局部</button></div><span class="hint" id="hint"></span></div>
+ <div class="strip" id="cuts" aria-label="跳转到对应的全幅或局部回放"></div>
+ <div class="meter"><input type="range" min="0" max="403" value="0" step="1" id="seek" aria-label="视频帧"></div>
+ <div class="transport">
+ <div class="row" id="basic">
+ <button id="prev" title="上一帧　←" aria-label="上一帧"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5 9 12l10 7Z"/></svg></button>
+ <button id="play" aria-label="播放" title="播放或暂停　空格"></button>
+ <button id="next" title="下一帧　→" aria-label="下一帧"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7Z"/></svg></button>
+ <div class="readout"><span class="clock" id="clock"></span><span id="frames"></span></div></div>
+ <div class="row" id="tools">
+ <select aria-label="播放速度" id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+ <button id="repeat" title="反复播放当前全幅片段或局部回放" class="outline" aria-pressed="false">循环本段</button>
+ <button id="tour" title="顺序播放每个场景的一段局部回放" class="outline" aria-pressed="false">场景连播</button>
+ <button id="full" title="全屏　F" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6"/></svg></button>
+ </div></div>
+</section>
+<div id="notes" class="insights"></div>
+<details id="series">
+ <summary>三帧对照<span class="overline" id="seriesContext"></span></summary>
+ <div class="row sequenceBar">
+  <div class="seg" role="group" aria-label="三帧对照范围"><button id="compareArc" title="全幅起点、最大摆幅和终点">全幅轨迹</button><button id="compareDetail" title="局部放大，观察帧前后各一秒">局部前后 1 秒</button></div>
+  <div class="seg" aria-label="选择观察镜头"><button id="take0">镜头 01</button><button id="take1">镜头 02</button></div>
+  <select id="against" aria-label="选择三帧对照图像"></select>
+  <span id="seriesTip">上排为对照模型，下排为 CoDSplat。点选一列回到对应的局部回放。</span>
+ </div>
+ <div id="threes" aria-label="三帧对照"></div>
+ <div id="seriesStatus" role="status"></div>
+ <div id="seriesSource"></div>
+</details>
+<div id="selectionInfo"><span>这 16 条轨迹选自 616 条候选，侧重 CoDSplat 相对稳定的案例。中间帧为新视角，邻近照片仅作参照。</span>
+<a href="#explain" id="guideLink">了解选择方式 ↓</a></div>
+<details id="explain">
+ <summary>视角选择、对比范围与操作说明</summary>
+ <p><strong>原视角 + 移动中摆头</strong>　原图提供相机的起点和终点。八个场景共设计了 16 条路线，11 条连接不同机位，5 条移出后返回起点。相机一边移动，一边在基础路径上叠加左右转头，部分镜头还会抬头或低头。中间画面由七个模型按新增视角的三维相机位姿逐帧渲染。每段全幅的首帧和末帧对应原图机位，中间的 119 帧包含额外转动。局部回放沿用其中的 81 帧。16 条路线的额外水平转角峰值为 5° 到 16°，其中 11 条还叠加了俯仰。转角曲线只计相对基础路径额外加入的摆头幅度，实拍编号旁的旋转差则相对选中的照片计算。</p>
+ <p><strong>新视角核验</strong>　逐场景比对了 COLMAP 登记的 683 个训练机位和 99 个留出机位。去掉首尾与局部回放，1,904 个中间采样均与同场景原图的相机位姿不同。判定重合要求相机中心间距不超过参考深度的 0.001%，且旋转差不超过 0.001°。放宽到参考深度的 1% 和 1°，有 304 个采样靠近原机位，其余 1,600 个至少有一项超过该范围。这是几何核验，不能据此衡量画质。</p>
+ <p><strong>实拍对照</strong>　从每个场景已登记的照片中，按相机位置与朝向选出最接近当前渲染机位的一张。八个场景实际用到 112 张照片，其中 88 张来自训练集，24 张来自留出集。仅全幅首尾的有水实拍可作同机位 GT。中间帧和局部回放用邻近实拍作参考，存在视差。无水版沿用有水照片，没有无水实拍真值。</p>
+ <p><strong>换图与机位差</strong>　实拍只缩放或按相同画框裁剪，未插帧、补绘或重投影。多帧匹配到同一张时保持画面，换图时会跳切。照片编号旁标明数据划分，细条标出本段每次换图的位置，亮色段是当前照片。相对间距为两个相机中心的距离除以本镜头的参考深度。匹配时将归一化中心距与三维旋转夹角（弧度）分别平方后相加，取最小值。未按渲染图的相似度选图。</p>
+ <p><strong>相机示意图</strong>　画面上方的小相机跟随渲染轨迹，俯视图向上为起始前方。绿色实线表示渲染机位，蓝色虚线表示所选实拍机位。首尾机位重合时只画一个相机。圆点表示起点，方块表示终点，往返路线的两点重合。彩色线表示已走过的路径，浅色扇形表示镜头朝向与视野。点击小相机或「相机轨迹」打开空间视图，按「放大」显示大图，拖动旋转示意图，双击复位。相机中心、朝向和视锥取自渲染所用的相机参数。图中各条路线独立缩放，相机图标和视锥长度仅作示意。角度和曲线只表示相对基础路径额外加入的转动。可拖动曲线定位，或按「最大摆幅」查看全幅中间帧。单独保存的 MP4 保留原始对比画面，动态示意图在本页显示。</p>
+ <p id="selection"></p>
+ <p><strong>论文顺序</strong>　场景和方法按表 II、图 4 的顺序排列。前四个场景来自 SeaThru-NeRF，后四个来自 IHUS。左上角为有水实拍，其余七格从上到下逐行阅读，右下角的 Ours 为 CoDSplat。偏移机位只有邻近照片可作参考。</p>
+ <p><strong>固定模型与画面</strong>　沿用上一轮的各模型检查点，CoDSplat 使用新版 20k 原生渲染，保留 DCR、AWP、WFS，未混入双参考图。七格共享相机内外参、时间和缩放范围。每镜先给出 121 帧全幅，再回放其中第 20 至 100 帧的局部，帧号从 0 起算。全幅和局部之间有剪切，局部回放没有加入新帧。</p>
+ <p><strong>无水版</strong>　有六种方法输出原生无水图像。CoDSplat 直接显示叠加介质衰减与后向散射之前的渲染结果，部分场景仍偏蓝绿。3DGS 只有 RGB 输出，保留在原位置作参照。Japanese Gardens 的第二镜、Coral Patch 的第一镜在两版中取景略有差异。切到「两版定帧」查看这两段回放时，上下两排会对齐到共同覆盖的区域。</p>
+ <p><strong>阅读提示</strong>　先找珊瑚或沙地的固定边缘，再看长条、遮挡与缺口是否随转向扫过这些边缘。个别方法在初始视角就有暗区。图像亮度和颜色差异本身不足以判断跨视角一致性。这些片段只能展示具体案例，不能用于推断全场景排名或替代定量评估。</p>
+ <p><strong>操作</strong>　点击「实拍对照」或按 G，将实拍放在 CoDSplat 旁边。「上一张」和「下一张」可跳到相邻的不同照片。点「同机位」可暂停到该镜头的全幅首帧或末帧，再点一次切换到另一端。点左上角实拍或其余对照模型也能并排播放。「两版定帧」同时显示有水与无水，左右方向键可逐帧查看。空格播放或暂停，W 切换有水和无水，R 切换同帧全幅和局部，F 切换全屏，数字键切换场景。展开「三帧对照」，可对照起点、最大摆幅与终点的全幅渲染，或查看局部前后 1 秒的变化。点图回到对应帧。点击「场景连播」从当前场景开始依次播放各场景的一段局部回放。</p>
+ <p id="record"></p>
+</details></main>
+<footer><div class="foot"><span id="footerMeta"></span><div class="row"><a id="linkWet" target="_blank" rel="noopener" class="link">有水 MP4 ↗</a><a id="linkDry" target="_blank" rel="noopener" class="link">无水 MP4 ↗</a></div></div></footer>
+<noscript><a href="media/overview.mp4">54 秒总览</a></noscript>
+<dialog id="watchMix" aria-labelledby="mixTitle">
+ <div class="mixTop"><div><small>CoDSplat　/　移动中摆头 · 新视角渲染</small><h2 id="mixTitle">八场景总览</h2></div>
+ <div class="row"><a id="saveMix" class="link" href="#save">保存 MP4 ↓</a><button id="exitMix" autofocus aria-label="关闭总览">关闭　×</button></div></div>
+ <div id="mixDeck"><video id="mixVid" controls playsinline muted preload="none" aria-label="八场景有水和无水局部对比"></video></div>
+ <div class="mixRead"><div id="mixDescription"><canvas id="mixCam" width="940" height="624" role="img" aria-label="同步相机轨迹与朝向"></canvas><div id="mixLabel"><div id="mixMeta"><b id="mixScene"></b><span id="mixDetail"></span></div><span id="mixRef"></span></div></div>
+ <div class="row"><div class="seg" role="group" aria-label="保持相同机位切换水体"><button id="mixW">有水</button><button id="mixD">无水</button></div>
+ <button id="mixJump">同帧看全幅 ↗</button></div></div>
+ <div id="mixJumpers" role="group" aria-label="跳转到指定场景"></div>
+ <p id="mixNote">按论文图 4 的顺序播放。每个场景先有水、后无水，各 3.375 秒，使用相同的相机轨迹与取景范围。左上角为有水实拍，按邻近机位切换。右下角为 Ours (CoDSplat)。无水段的 3DGS 仅作 RGB 参照。片段按可见差异选取。</p>
+</dialog>
+<div id="notification" role="status"></div>
+<dialog id="copyPanel" aria-labelledby="copyTitle"><div class="row"><b id="copyTitle">复制这个链接</b><button id="copyDismiss" aria-label="关闭">×</button></div>
+<input id="copyValue" aria-labelledby="copyTitle" readonly></dialog>
+<script src="assets/poses.js"></script>
+<script src="assets/viewer.js"></script>
+</body></html>

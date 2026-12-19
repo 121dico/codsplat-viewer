@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CoDSplat · 水下场景重建与新视角渲染</title>
+  <meta name="description" content="在八个水下场景里，沿相同的相机轨迹对比七种重建方法。拖动分界线，同时观看 CoDSplat 有水和无水渲染。">
+  <meta name="theme-color" content="#061f2a">
+  <meta property="og:title" content="CoDSplat · Underwater Novel View Synthesis">
+  <meta property="og:description" content="Explore eight underwater scenes, compare seven methods, and inspect synchronized renders with and without the water medium.">
+  <meta property="og:image" content="https://121dico.github.io/codsplat-viewer/images/bluewater.jpg">
+  <meta property="og:image:width" content="960"><meta property="og:image:height" content="538">
+  <meta property="og:url" content="https://121dico.github.io/codsplat-viewer/"><meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://121dico.github.io/codsplat-viewer/">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="images/bluewater.jpg" as="image">
+  <link rel="stylesheet" href="assets/home.css">
+  <script defer src="assets/scenes.js"></script>
+  <script defer src="assets/home.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" id="icons" aria-hidden="true" width="0" height="0">
+  <symbol id="wave" viewBox="0 0 48 42">
+    <g stroke-width="2.6">
+      <path d="M3 22C11 22 17 6 27 6S38 16 45 16"/>
+      <path d="M3 29C11 29 17 13 27 13S38 23 45 23" opacity=".86"/>
+      <path d="M6 35C13 35 18 20 27 20S37 30 43 30" opacity=".66"/>
+      <path d="M12 39C19 36 21 27 27 27S35 35 39 35" opacity=".42"/>
+    </g>
+    <circle cx="39" cy="5" r="2.6" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="i-start" viewBox="0 0 24 24"><path d="M6 4.6Q6 3.1 7.4 3.8L20 11.2Q21.4 12 20 12.8L7.4 20.2Q6 20.9 6 19.4Z" stroke="none" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke-width="3.5"/></symbol>
+  <symbol id="i-arr" viewBox="0 0 24 24"><path d="M3 12H21M14 5l7 7-7 7"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M4 12H20M12 4V20"/></symbol>
+  <symbol id="i-max" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></symbol>
+  <symbol id="i-min" viewBox="0 0 24 24"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="m9 15 6-6M10 6l1.5-1.5a5.65 5.65 0 1 1 8 8L18 14M14 18l-1.5 1.5a5.65 5.65 0 1 1-8-8L6 10"/></symbol>
+  <symbol id="i-split" viewBox="0 0 30 20"><path d="m9 5-5 5 5 5m12-10 5 5-5 5" stroke-width="2.2"/></symbol>
+  <symbol id="i-earth" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.25" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+</svg>
+<a href="#scenes" class="skip" data-en="Skip to scenes">跳到场景对照</a>
+<header class="hero" id="top">
+  <div class="backdrop">
+    <video id="cover" muted playsinline loop preload="none" poster="images/bluewater.jpg" aria-hidden="true"></video>
+  </div>
+  <div class="wrap head">
+    <a class="logo" href="#top" aria-label="CoDSplat"><svg aria-hidden="true"><use href="#wave"/></svg><span>CoDSplat</span></a>
+    <nav aria-label="主导航" data-aria="Main navigation">
+      <a href="#scenes" data-en="Scenes">场景对照</a>
+      <a href="#camera" data-en="Camera path">相机轨迹</a>
+      <a href="#notes" data-en="Protocol">观看说明</a>
+      <a class="nav-git" href="https://github.com/121dico/codsplat-viewer" rel="noopener" target="_blank">GitHub <svg><use href="#i-up"/></svg></a>
+      <button id="lang" type="button" aria-label="Switch to English"><svg><use href="#i-earth"/></svg><span>EN</span></button>
+    </nav>
+  </div>
+  <div class="wrap lead">
+    <div class="overline"><i></i>3D Gaussian Splatting</div>
+    <h1>CoDSplat</h1>
+    <p data-en="Underwater reconstruction and novel view synthesis">水下场景重建与新视角渲染</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="viewer.html" data-viewer><span data-en="Compare 7 methods">七模型对比</span><svg><use href="#i-arr"/></svg></a>
+      <a class="btn ghost" id="reel" href="media/overview.mp4" aria-haspopup="dialog"><svg><use href="#i-start"/></svg><span data-en="54 s overview">54 秒总览</span></a>
+    </div>
+  </div>
+  <div class="wrap foot-hero">
+    <a id="coverLink" href="#scene=2&amp;shot=1&amp;f=60" class="credit"><span class="dot"></span>Bluewater Reef <small data-en="With water">有水渲染</small><svg><use href="#i-up"/></svg></a>
+    <div class="track-hero">
+      <button id="coverPlay" aria-label="播放封面"><svg><use href="#i-start"/></svg></button>
+      <div class="progress" aria-hidden="true"><div id="coverProgress"></div></div><span id="coverTime">00 / 05</span>
+    </div>
+  </div>
+</header>
+<main>
+  <noscript><div class="wrap" style="padding:2rem 0">请启用 JavaScript 使用互动对比。也可以直接查看 <a href="media/overview.mp4">54 秒总览 / Watch the overview</a>。</div></noscript>
+  <section class="wrap collection" id="scenes" aria-labelledby="galleryTitle">
+    <div class="sect">
+      <div><div class="overline"><i></i>Scene explorer</div>
+      <h2 id="galleryTitle" data-en="With and without water">有水与无水</h2></div>
+      <p data-en="Drag the divider to compare CoDSplat’s two outputs at the same pose. Press play to follow the moving camera.">左右拖动分界线，对照同一机位的两种 CoDSplat 输出。<br>点击播放，观察相机移动和转向时的变化。</p>
+    </div>
+    <div class="gallery">
+      <aside>
+        <div class="scene-stats"><span data-en="8 scenes">8 个场景</span><i></i><span data-en="16 paths">16 条轨迹</span><i></i><span>24 FPS</span></div>
+        <div id="sceneList" role="group" aria-label="按场景选择" data-aria="Select a scene"></div>
+        <div class="mobile-switch">
+          <button id="backScene" aria-label="上一个场景" data-aria="Previous scene"><svg><use href="#i-arr"/></svg></button>
+          <span id="mobileNumber"></span><button id="nextScene" aria-label="下一个场景" data-aria="Next scene"><svg><use href="#i-arr"/></svg></button>
+        </div>
+      </aside>
+      <div class="view-block">
+        <div class="view-head">
+          <h3 id="sceneTitle">Curasao</h3>
+          <div class="tabs" role="group" aria-label="选择镜头" data-aria="Select a shot">
+            <button id="take1" aria-pressed="true" data-en="Shot 01">镜头 01</button>
+            <button id="take2" aria-pressed="false" data-en="Shot 02">镜头 02</button>
+          </div>
+        </div>
+        <div id="screen">
+          <div class="compare" id="pair">
+            <div class="stills" id="stills"><img id="dryImage" alt=""><img id="wetImage" alt=""></div>
+            <video id="source" muted playsinline preload="none" aria-hidden="true" disablepictureinpicture></video>
+            <canvas width="960" height="636" id="stage" role="img" aria-label="CoDSplat 同一时刻的有水和无水渲染" data-aria="CoDSplat renders with and without water at the same pose" hidden></canvas>
+            <span class="tag wet" data-en="With water">有水</span><span class="tag dry" data-en="Without water">无水</span>
+            <div class="splitline" aria-hidden="true"><b><svg><use href="#i-split"/></svg></b></div>
+            <input id="split" type="range" min="0" max="100" step="1" value="50" aria-label="调整有水画面占比" data-aria="Width of the view with water">
+            <div class="media-info" role="status" id="buffer"></div>
+          </div>
+          <div class="bar">
+            <button id="play" class="icon" aria-label="播放"><svg><use href="#i-start"/></svg></button>
+            <span id="stamp">2.50 / 5.00</span>
+            <input id="seek" type="range" min="0" max="120" value="60" step="1" aria-label="视频帧" data-aria="Video frame">
+            <button class="speed" id="speed" aria-label="播放速度" data-aria="Playback speed">1×</button>
+            <button class="icon" id="expand" aria-label="全屏"><svg><use href="#i-max"/></svg></button>
+          </div>
+        </div>
+        <div class="caption">
+          <div class="point"><b data-en="Watch">观察位置</b><span id="focus"></span></div>
+          <div class="aux">
+            <button id="share"><svg><use href="#i-link"/></svg><span data-en="Copy frame link">复制此帧链接</span></button>
+            <a id="all" href="viewer.html"><span data-en="All methods at this frame">同帧看七模型</span><svg><use href="#i-up"/></svg></a>
+          </div>
+        </div>
+        <p id="hint" data-en="Both views are renders. The right side shows the output before attenuation and backscatter. It may retain a blue or green cast.">两侧均为渲染。右侧取自叠加衰减与后向散射之前的输出，部分场景仍可见蓝绿色。</p>
+      </div>
+    </div>
+  </section>
+  <section class="path" id="camera" aria-labelledby="camTitle">
+    <div class="wrap path-block">
+      <div class="cam-copy">
+        <div class="overline"><i></i>Camera path</div>
+        <h2 id="camTitle" data-en="A moving viewpoint">移动中的新视角</h2>
+        <p data-en="Starting from a photographed pose, the camera moves and turns. Some paths also tilt. Only the first and last frames match the original poses. The 119 frames between them follow a new path.">相机从实拍机位出发，边移动边左右转向，部分镜头还会抬头或低头。全幅首尾对应原图机位，中间 119 帧沿新轨迹渲染。</p>
+        <a class="text-link" id="routeLink" href="viewer.html#track=1"><span data-en="Inspect the 3D path">查看三维轨迹</span><svg><use href="#i-arr"/></svg></a>
+      </div>
+      <div class="diagram">
+        <div><b id="camScene"></b><span id="camType"></span></div>
+        <svg id="pathSvg" viewBox="0 0 540 160" role="img" aria-label="上方为俯视相机轨迹与朝向" data-aria="Overhead camera path with viewing direction">
+          <defs><pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><circle fill="#9bc9d3" opacity=".33" cx="2" cy="2" r=".9"/></pattern></defs>
+          <rect width="540" height="160" fill="url(#dots)"/>
+          <path id="rail" fill="none" stroke="#54838d" stroke-width="2.5" stroke-dasharray="4 5"/>
+          <path id="past" fill="none" stroke="#96f5d7" stroke-width="2.6"/>
+          <circle id="start" r="5" stroke="#96f5d7" stroke-width="2" fill="#123945"/>
+          <rect id="stop" width="9" height="9" fill="#eefdfa" rx=".8"/>
+          <g id="cameraPoint" fill="#96f5d7">
+            <path d="M0 0-23 -37H23Z" fill-opacity=".12"/>
+            <path d="M0 0-23 -37H23L0 0" stroke="#96f5d7" stroke-width="1.3" fill="none"/>
+            <path d="M0 -10V-34" stroke="#96f5d7" stroke-width="1.2"/>
+            <rect x="-11" y="-7" width="22" height="14" rx="3"/><path d="M-6 -6-8 -12H8L6 -6"/>
+            <circle r="3" fill="#123945"/>
+          </g>
+        </svg>
+        <div class="path-ctrl"><button class="icon" id="arcPlay" aria-label="播放轨迹"><svg><use href="#i-start"/></svg></button>
+          <input type="range" id="arc" min="0" max="120" value="60" aria-label="定位相机帧" data-aria="Position the camera">
+          <output id="arcN"></output>
+        </div>
+        <div class="position"><span id="yaw"></span><span id="pitch"></span><small data-en="Top view · relative scale">俯视图 · 相对尺度</small></div>
+      </div>
+    </div>
+  </section>
+  <section class="wrap reading" id="notes" aria-labelledby="notesTitle">
+    <div>
+      <div class="overline"><i></i>Viewing guide</div>
+      <h2 id="notesTitle" data-en="How to read the views">观看说明</h2>
+      <a href="viewer.html" data-viewer class="text-link"><span data-en="Open the comparison player">打开对比播放器</span><svg><use href="#i-arr"/></svg></a>
+    </div>
+    <div class="method">
+      <details open><summary><span data-en="What does the camera capture?">哪些画面是真实拍摄的？</span><svg><use href="#i-plus"/></svg></summary>
+        <p data-en="The comparison player shows a real underwater photograph in the top-left tile. Only the first and last frames of a full shot have a matching camera pose. Other frames use the nearest available photograph, so it may hold or jump. There is no ground-truth photograph for the water-removed view.">七模型播放器的左上角是有水实拍。每个全幅镜头只有首尾两帧有同机位实拍。中间帧和局部回放使用邻近机位的照片，画面可能停留或跳切。无水画面没有对应的实拍真值。</p>
+      </details>
+      <details><summary><span data-en="How are the seven methods compared?">七种方法如何对比？</span><svg><use href="#i-plus"/></svg></summary>
+        <p data-en="The order is 3DGS, SeaThru-NeRF, 3D-UIR, SeaSplat, WaterSplatting, UW-GS and CoDSplat. Each method uses the same camera path, frame order and crop within each version. In the water-removed version, 3DGS is an RGB reference. CoDSplat uses the 20,000-step model with DCR, AWP and WFS.">依次为 3DGS、SeaThru-NeRF、3D-UIR、SeaSplat、WaterSplatting、UW-GS 和 CoDSplat。同一版本的七个模型共享相机轨迹、帧序和裁剪范围。无水版中 3DGS 仅作 RGB 参照。CoDSplat 使用保留 DCR、AWP、WFS 的 20,000 步模型。</p>
+      </details>
+      <details><summary><span data-en="How were the paths chosen?">这些轨迹是怎么选出来的？</span><svg><use href="#i-plus"/></svg></summary>
+        <p data-en="Each scene contributes two paths. We selected 16 of 616 candidates to show cases where CoDSplat remained relatively stable while other methods showed visible differences, such as streaks or missing regions. These examples illustrate individual cases and cannot establish an overall ranking.">每个场景保留两个镜头。从 616 条候选轨迹中选取 16 条，重点展示 CoDSplat 相对稳定、其他方法出现拉丝或局部缺失等可见差异的情况。这些案例用于定性观察，不能据此推断整体排名。</p>
+      </details>
+      <details><summary><span data-en="What should I look for as the camera turns?">转向时，怎么观察跨视角一致性？</span><svg><use href="#i-plus"/></svg></summary>
+        <p data-en="Follow a fixed edge, such as the top of a reef or a sand channel. Check whether a streak or an occlusion sweeps across it when the camera turns. In the comparison player, choose a method to enlarge it alongside CoDSplat, slow playback to 0.5×, or step through frames with the arrow keys.">先找一处固定边缘，例如礁脊或沙沟。观察相机转向时有没有长条或遮挡扫过它。在播放器里点选任一方法即可与 CoDSplat 并排放大，可用 0.5× 慢放或按左右键逐帧查看。</p>
+      </details>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><a class="logo" href="#top"><svg><use href="#wave"/></svg>CoDSplat</a><a href="https://github.com/121dico/codsplat-viewer" target="_blank" rel="noopener"><span data-en="Demo on GitHub">网页仓库</span> <svg><use href="#i-up"/></svg></a><a href="#top"><span data-en="Back to top">回到顶部</span><svg class="arrow-top"><use href="#i-arr"/></svg></a></div></footer>
+<dialog id="film" aria-labelledby="filmTitle">
+  <div class="modal-top"><h2 id="filmTitle" data-en="Eight scenes · 54 s">八场景总览 · 54 秒</h2><button class="icon" id="dismiss" aria-label="关闭" data-aria="Close" autofocus><svg><use href="#i-x"/></svg></button></div>
+  <video controls muted playsinline id="overview" preload="none" aria-label="八场景七模型对照" data-aria="Seven methods across eight scenes"></video>
+  <div class="modal-label"><b id="chapter"></b><a href="viewer.html" id="jump"><span data-en="Open this frame in the player">同帧看全幅</span><svg><use href="#i-up"/></svg></a></div>
+  <div id="chapters" role="group" aria-label="跳转到场景" data-aria="Jump to scene"></div>
+  <p data-en="Each scene shows the same crop with water, then without. Top left is the nearest underwater photo. Bottom right is CoDSplat. These clips highlight selected differences.">每个场景先有水、后无水，取景范围相同。左上角为邻近有水实拍，右下角为 CoDSplat。片段按可见差异选取。</p>
+  <a href="media/overview.mp4" id="direct" hidden data-en="Open the MP4 directly">直接打开 MP4</a>
+</dialog>
+<dialog id="urlFallback" aria-labelledby="urlLabel"><div class="modal-top"><b id="urlLabel" data-en="Copy this link">复制这个链接</b><button class="icon" id="urlClose" aria-label="关闭" data-aria="Close"><svg><use href="#i-x"/></svg></button></div><input readonly aria-labelledby="urlLabel" id="urlValue"></dialog>
+<div id="status" role="status" aria-live="polite"></div>
+</body>
+</html>
