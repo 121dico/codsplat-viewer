@@ -955,6 +955,7 @@ function switchTo(k,m,n,run=false,keep=false){
  if(!keep)endTours()
  const changed=k!==index
  index=k;unit=items[index];mode=m
+ $('turns').hash='scene='+encodeURIComponent(unit.key)
  if(view==='grid'||(changed&&selection!==7))selection=unit.notes[mode][shot(n)][0]
  renderScene();jump(n,run)
  if(tray.open&&(sampleScene!==unit||sampleMode!==mode))refreshSeries(shot(n))

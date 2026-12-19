@@ -20,6 +20,7 @@
     document.querySelectorAll('[data-en]').forEach(el => el.textContent = el.dataset.en)
     document.querySelectorAll('[data-aria]').forEach(el => el.setAttribute('aria-label', el.dataset.aria))
     document.querySelectorAll('[data-viewer]').forEach(el => el.href = player)
+    document.querySelectorAll('[data-turns]').forEach(el => el.search='?lang=en')
     $('lang').querySelector('span').textContent = '中文'
     $('lang').setAttribute('aria-label','切换到中文')
   }
@@ -271,6 +272,7 @@
     picks.forEach((button,k) => button.setAttribute('aria-current',i===k))
     $('mobileNumber').textContent = pad(i+1) + ' / 08'
     $('sceneTitle').textContent = s.name
+    $('turnForScene').hash = 'scene=' + encodeURIComponent(s.key)
     $('focus').textContent = track.focus[english?1:0]
     $('take1').setAttribute('aria-pressed',!j)
     $('take2').setAttribute('aria-pressed',!!j)
