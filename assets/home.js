@@ -39,7 +39,7 @@
       const n = cover.readyState >= 2 ? frameOf(cover) : 60
       $('coverProgress').style.transform = 'scaleX(' + (cover.readyState >= 2 ? n/120 : 0) + ')'
       $('coverTime').textContent = pad(cover.readyState >= 2 ? Math.floor(n/24) : 0) + ' / 05'
-      $('coverLink').href = '#' + sceneHash('2',1,n,50)
+      $('coverLink').href = '#' + sceneHash('2',0,n,50)
       if (!cover.paused && !document.hidden) coverTick = requestAnimationFrame(tick)
     }
     tick()
@@ -85,7 +85,7 @@
     const button = document.createElement('button')
     button.className = 'scene'
     button.innerHTML = '<small>' + pad(i+1) + '</small><img width="75" alt="" src="images/' + pad(i+1) +
-        '.webp?v=grid-3"><span></span><svg aria-hidden="true"><use href="#i-arr"/></svg>'
+        '.webp?v=original-942d74e"><span></span><svg aria-hidden="true"><use href="#i-arr"/></svg>'
     button.querySelector('span').textContent = name
     button.setAttribute('aria-label',pad(i+1) + ' ' + name + ' · ' + (i<4 ? 'SeaThru-NeRF':'IHUS'))
     button.onclick = () => { if (index !== i) choose(i,0,60,cut) }
@@ -206,7 +206,7 @@
     pending = n
     if (!current || movie.error) {
       busy()
-      current = 'media/' + pad(index+1) + '-' + (shot+1) + '.mp4?v=grid-3'
+      current = 'media/' + pad(index+1) + '-' + (shot+1) + '.mp4?v=original-942d74e'
       movie.muted = true
       movie.src = current
       movie.preload = 'auto'
@@ -239,7 +239,7 @@
   async function posters(key,token) {
     const pics = ['wet','dry'].map(type => {
       const img = new Image()
-      img.src = 'images/' + key + '-' + type + '.webp?v=grid-3'
+      img.src = 'images/' + key + '-' + type + '.webp?v=original-942d74e'
       return img
     })
     try {

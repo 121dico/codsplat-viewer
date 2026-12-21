@@ -16,9 +16,9 @@
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="images/bluewater.jpg" as="image">
-  <link rel="stylesheet" href="assets/home.css?v=grid-3">
-  <script defer src="assets/scenes.js?v=grid-3"></script>
-  <script defer src="assets/home.js?v=grid-3"></script>
+  <link rel="stylesheet" href="assets/home.css?v=original-942d74e">
+  <script defer src="assets/scenes.js?v=original-942d74e"></script>
+  <script defer src="assets/home.js?v=original-942d74e"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" id="icons" aria-hidden="true" width="0" height="0">
@@ -64,11 +64,11 @@
     <p data-en="Underwater reconstruction and novel view synthesis">水下场景重建与新视角渲染</p>
     <div class="hero-actions">
       <a class="btn primary" href="viewer.html" data-viewer><span data-en="Compare 7 methods">七模型对比</span><svg><use href="#i-arr"/></svg></a>
-      <a class="btn ghost" id="reel" href="media/overview.mp4?v=grid-3" aria-haspopup="dialog"><svg><use href="#i-start"/></svg><span data-en="54 s overview">54 秒总览</span></a>
+      <a class="btn ghost" id="reel" href="media/overview.mp4?v=original-942d74e" aria-haspopup="dialog"><svg><use href="#i-start"/></svg><span data-en="54 s overview">54 秒总览</span></a>
     </div>
   </div>
   <div class="wrap foot-hero">
-    <a id="coverLink" href="#scene=2&amp;shot=2&amp;f=60" class="credit"><span class="dot"></span>Bluewater Reef <small data-en="With water">有水渲染</small><svg><use href="#i-up"/></svg></a>
+    <a id="coverLink" href="#scene=2&amp;shot=1&amp;f=60" class="credit"><span class="dot"></span>Bluewater Reef <small data-en="With water">有水渲染</small><svg><use href="#i-up"/></svg></a>
     <div class="track-hero">
       <button id="coverPlay" aria-label="播放封面"><svg><use href="#i-start"/></svg></button>
       <div class="progress" aria-hidden="true"><div id="coverProgress"></div></div><span id="coverTime">00 / 05</span>
@@ -76,7 +76,7 @@
   </div>
 </header>
 <main>
-  <noscript><div class="wrap" style="padding:2rem 0">请启用 JavaScript 使用互动对比。也可以直接查看 <a href="media/overview.mp4?v=grid-3">54 秒总览 / Watch the overview</a>。</div></noscript>
+  <noscript><div class="wrap" style="padding:2rem 0">请启用 JavaScript 使用互动对比。也可以直接查看 <a href="media/overview.mp4?v=original-942d74e">54 秒总览 / Watch the overview</a>。</div></noscript>
   <section class="wrap collection" id="scenes" aria-labelledby="galleryTitle">
     <div class="sect">
       <div><div class="overline"><i></i>Scene explorer</div>
@@ -166,7 +166,7 @@
     <div>
       <div class="overline"><i></i>Viewing guide</div>
       <h2 id="notesTitle" data-en="How to read the views">观看说明</h2>
-      <a href="viewer.html#scene=cur&amp;mode=wet&amp;f=121&amp;play=tour" data-viewer class="text-link"><span data-en="Underwater tour · 27 s">七模型有水连播 · 27 秒</span><svg><use href="#i-arr"/></svg></a>
+      <a href="viewer.html#scene=cur&amp;mode=wet&amp;f=323&amp;play=tour" data-viewer class="text-link"><span data-en="Underwater tour · 27 s">七模型有水连播 · 27 秒</span><svg><use href="#i-arr"/></svg></a>
     </div>
     <div class="method">
       <details open><summary><span data-en="What does the camera capture?">哪些画面是真实拍摄的？</span><svg><use href="#i-plus"/></svg></summary>
@@ -176,7 +176,7 @@
         <p data-en="The order is 3DGS, SeaThru-NeRF, 3D-UIR, SeaSplat, WaterSplatting, UW-GS and CoDSplat. Each method uses the same camera path, frame order and crop within each version. In the water-removed version, 3DGS is an RGB reference. CoDSplat uses the 20,000-step model with DCR, AWP and WFS.">依次为 3DGS、SeaThru-NeRF、3D-UIR、SeaSplat、WaterSplatting、UW-GS 和 CoDSplat。同一版本的七个模型共享相机轨迹、帧序和裁剪范围。无水版中 3DGS 仅作 RGB 参照。CoDSplat 使用保留 DCR、AWP、WFS 的 20,000 步模型。</p>
       </details>
       <details><summary><span data-en="How were the paths chosen?">这些轨迹是怎么选出来的？</span><svg><use href="#i-plus"/></svg></summary>
-        <p data-en="We selected 16 of 1496 paths to show instances where CoDSplat stayed relatively stable while other methods showed streaks or lost detail. The underwater search specifically looked for visible failures in WaterSplatting. These examples do not establish an overall ranking.">我们从 1496 条候选轨迹中选取 16 条，重点展示 CoDSplat 相对稳定、其他方法出现拉丝或细节缺失的情况。有水镜头的筛选特别关注 WaterSplatting 的可见问题。这些片段用于观察具体案例，不能据此推断整体排名。</p>
+        <p data-en="Each scene contributes two paths. We selected 16 of 616 candidates to show cases where CoDSplat remained relatively stable while other methods showed visible differences, such as streaks or missing regions. These examples illustrate individual cases and cannot establish an overall ranking.">每个场景保留两个镜头。从 616 条候选轨迹中选取 16 条，重点展示 CoDSplat 相对稳定、其他方法出现拉丝或局部缺失等可见差异的情况。这些案例用于定性观察，不能据此推断整体排名。</p>
       </details>
       <details><summary><span data-en="What should I look for as the camera turns?">转向时，怎么观察跨视角一致性？</span><svg><use href="#i-plus"/></svg></summary>
         <p data-en="Follow a fixed edge, such as the top of a reef or a sand channel. Check whether a streak or an occlusion sweeps across it when the camera turns. In the comparison player, choose a method to enlarge it alongside CoDSplat, slow playback to 0.5×, or step through frames with the arrow keys.">先找一处固定边缘，例如礁脊或沙沟。观察相机转向时有没有长条或遮挡扫过它。在播放器里点选任一方法即可与 CoDSplat 并排放大，可用 0.5× 慢放或按左右键逐帧查看。</p>
@@ -191,7 +191,7 @@
   <div class="modal-label"><b id="chapter"></b><a href="viewer.html" id="jump"><span data-en="Open this frame in the player">同帧看全幅</span><svg><use href="#i-up"/></svg></a></div>
   <div id="chapters" role="group" aria-label="跳转到场景" data-aria="Jump to scene"></div>
   <p data-en="Each scene shows the same crop with water, then without. Top left is the nearest underwater photo. Bottom right is CoDSplat. These clips highlight selected differences.">每个场景先有水、后无水，取景范围相同。左上角为邻近有水实拍，右下角为 CoDSplat。片段按可见差异选取。</p>
-  <a href="media/overview.mp4?v=grid-3" id="direct" hidden data-en="Open the MP4 directly">直接打开 MP4</a>
+  <a href="media/overview.mp4?v=original-942d74e" id="direct" hidden data-en="Open the MP4 directly">直接打开 MP4</a>
 </dialog>
 <dialog id="urlFallback" aria-labelledby="urlLabel"><div class="modal-top"><b id="urlLabel" data-en="Copy this link">复制这个链接</b><button class="icon" id="urlClose" aria-label="关闭" data-aria="Close"><svg><use href="#i-x"/></svg></button></div><input readonly aria-labelledby="urlLabel" id="urlValue"></dialog>
 <div id="status" role="status" aria-live="polite"></div>

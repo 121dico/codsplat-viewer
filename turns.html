@@ -7,10 +7,11 @@
   <title>CoDSplat · 七模型同屏</title>
   <script>
     // Old scene URLs open the current first shot in the seven-method grid.
-    const defaults = new Map([["cur",["wet",60]],["iui",["wet",60]],["jp",["wet",59]],["pan",["wet",60]],["1",["wet",59]],["2",["wet",55]],["3",["wet",60]],["4",["wet",54]]])
+    const defaults = new Map([["cur",["wet",60]],["iui",["wet",61]],["jp",["wet",60]],["pan",["wet",61]],["1",["wet",64]],["2",["wet",61]],["3",["wet",61]],["4",["wet",60]]])
     const query = new URLSearchParams(location.search)
     const params = new URLSearchParams(location.hash.slice(1))
     const target = new URL(query.get('lang') === 'en' ? 'viewer-en.html' : 'viewer.html', location.href)
+    target.searchParams.set('v', 'original-942d74e')
     const scene = params.get('scene')
     if (defaults.has(scene)) {
       const [medium, focus] = defaults.get(scene)

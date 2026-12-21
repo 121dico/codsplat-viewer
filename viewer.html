@@ -5,7 +5,7 @@
 <meta name="color-scheme" content="dark">
 <title>CoDSplat · 新视角偏移</title>
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/viewer.css?v=grid-3">
+<link rel="stylesheet" href="assets/viewer.css?v=original-942d74e">
 <meta name="description" content="八个水下场景的七模型对比。查看同帧的有水和无水结果、邻近实拍与相机运动。">
 <meta name="theme-color" content="#07111a">
 <meta property="og:title" content="CoDSplat · 七模型新视角对比">
@@ -19,7 +19,7 @@
 <div class="brand"><a id="home" aria-label="返回首页的同帧对照" title="返回首页" href="./">
 <svg viewBox="0 0 42 34" aria-hidden="true" fill="none" stroke="#84eed0" stroke-width="2.4" stroke-linecap="round"><path d="M3 18c6-1 10-12 19-12 8 0 11 8 17 8"/><path opacity=".85" d="M3 24c7-1 11-12 19-12 7 0 10 8 17 8"/><path opacity=".5" d="M5 30c6-1 10-12 17-12s10 8 16 8"/><circle r="2.6" cx="34" cy="4" fill="#94dafa" stroke="none"/></svg>
 CoDSplat</a><i></i><h1>新视角偏移</h1></div>
-<div class="row heading"><span class="meta" id="headline"></span><a class="link" id="overview" data-bytes="14320260" title="播放八场景有水与无水对比" target="_blank" rel="noopener" href="media/overview.mp4?v=grid-3"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2l14 8L4 18Z"/></svg>54 秒总览</a>
+<div class="row heading"><span class="meta" id="headline"></span><a class="link" id="overview" data-bytes="14361259" title="播放八场景有水与无水对比" target="_blank" rel="noopener" href="media/overview.mp4?v=original-942d74e"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2l14 8L4 18Z"/></svg>54 秒总览</a>
 <button id="linkFrame" aria-label="复制此帧链接" title="复制此帧链接"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 15 6-6M10 6l1.5-1.5a5.65 5.65 0 1 1 8 8L18 14M14 18l-1.5 1.5a5.65 5.65 0 1 1-8-8L6 10"/></svg><span>复制链接</span></button>
 <a id="language" class="link" href="viewer-en.html" lang="en" aria-label="Switch to English">EN</a>
 </div></header>
@@ -127,26 +127,26 @@ CoDSplat</a><i></i><h1>新视角偏移</h1></div>
  <div id="seriesStatus" role="status"></div>
  <div id="seriesSource"></div>
 </details>
-<div id="selectionInfo"><span>从 1496 条轨迹中选出 16 条，侧重 CoDSplat 相对稳定的片段。中间帧为新视角，邻近实拍仅作参考。</span>
+<div id="selectionInfo"><span>这 16 条轨迹选自 616 条候选，侧重 CoDSplat 相对稳定的案例。中间帧为新视角，邻近照片仅作参照。</span>
 <a href="#explain" id="guideLink">了解选择方式 ↓</a>
-<a href="media/underwater.mp4?v=grid-3" id="wetReel" target="_blank" rel="noopener">有水连播 MP4 · 27 秒 · 6.6 MB ↗</a></div>
+<a href="media/underwater.mp4?v=original-942d74e" id="wetReel" target="_blank" rel="noopener">有水连播 MP4 · 27 秒 · 7.0 MB ↗</a></div>
 <details id="explain">
  <summary>视角选择、对比范围与操作说明</summary>
- <p><strong>原视角 + 移动中摆头</strong>　原图提供相机的起点和终点。八个场景共设计了 16 条路线，12 条连接不同机位，4 条移出后返回起点。相机一边移动，一边在基础路径上叠加左右转头，部分镜头还会抬头或低头。中间画面由七个模型按新增视角的三维相机位姿逐帧渲染。每段全幅的首帧和末帧对应原图机位，中间的 119 帧包含额外转动。局部回放沿用其中的 81 帧。16 条路线的额外水平转角峰值为 5° 到 18°，其中 12 条还叠加了俯仰。转角曲线只计相对基础路径额外加入的摆头幅度，实拍编号旁的旋转差则相对选中的照片计算。</p>
- <p><strong>新视角核验</strong>　逐场景比对了 COLMAP 登记的 683 个训练机位和 99 个留出机位。去掉首尾与局部回放，1,904 个中间采样均与同场景原图的相机位姿不同。判定重合要求相机中心间距不超过参考深度的 0.001%，且旋转差不超过 0.001°。放宽到参考深度的 1% 和 1°，有 300 个采样靠近原机位，其余 1,604 个至少有一项超过该范围。这是几何核验，不能据此衡量画质。</p>
- <p><strong>实拍对照</strong>　从每个场景已登记的照片中，按相机位置与朝向选出最接近当前渲染机位的一张。八个场景实际用到 91 张照片，其中 66 张来自训练集，25 张来自留出集。仅全幅首尾的有水实拍可作同机位 GT。中间帧和局部回放用邻近实拍作参考，存在视差。无水版沿用有水照片，没有无水实拍真值。</p>
+ <p><strong>原视角 + 移动中摆头</strong>　原图提供相机的起点和终点。八个场景共设计了 16 条路线，11 条连接不同机位，5 条移出后返回起点。相机一边移动，一边在基础路径上叠加左右转头，部分镜头还会抬头或低头。中间画面由七个模型按新增视角的三维相机位姿逐帧渲染。每段全幅的首帧和末帧对应原图机位，中间的 119 帧包含额外转动。局部回放沿用其中的 81 帧。16 条路线的额外水平转角峰值为 5° 到 16°，其中 11 条还叠加了俯仰。转角曲线只计相对基础路径额外加入的摆头幅度，实拍编号旁的旋转差则相对选中的照片计算。</p>
+ <p><strong>新视角核验</strong>　逐场景比对了 COLMAP 登记的 683 个训练机位和 99 个留出机位。去掉首尾与局部回放，1,904 个中间采样均与同场景原图的相机位姿不同。判定重合要求相机中心间距不超过参考深度的 0.001%，且旋转差不超过 0.001°。放宽到参考深度的 1% 和 1°，有 304 个采样靠近原机位，其余 1,600 个至少有一项超过该范围。这是几何核验，不能据此衡量画质。</p>
+ <p><strong>实拍对照</strong>　从每个场景已登记的照片中，按相机位置与朝向选出最接近当前渲染机位的一张。八个场景实际用到 112 张照片，其中 88 张来自训练集，24 张来自留出集。仅全幅首尾的有水实拍可作同机位 GT。中间帧和局部回放用邻近实拍作参考，存在视差。无水版沿用有水照片，没有无水实拍真值。</p>
  <p><strong>换图与机位差</strong>　实拍只缩放或按相同画框裁剪，未插帧、补绘或重投影。多帧匹配到同一张时保持画面，换图时会跳切。照片编号旁标明数据划分，细条标出本段每次换图的位置，亮色段是当前照片。相对间距为两个相机中心的距离除以本镜头的参考深度。匹配时将归一化中心距与三维旋转夹角（弧度）分别平方后相加，取最小值。未按渲染图的相似度选图。</p>
  <p><strong>相机示意图</strong>　画面上方的小相机跟随渲染轨迹，俯视图向上为起始前方。绿色实线表示渲染机位，蓝色虚线表示所选实拍机位。首尾机位重合时只画一个相机。圆点表示起点，方块表示终点，往返路线的两点重合。彩色线表示已走过的路径，浅色扇形表示镜头朝向与视野。点击小相机或「相机轨迹」打开空间视图，按「放大」显示大图，拖动旋转示意图，双击复位。相机中心、朝向和视锥取自渲染所用的相机参数。图中各条路线独立缩放，相机图标和视锥长度仅作示意。角度和曲线只表示相对基础路径额外加入的转动。可拖动曲线定位，或按「最大摆幅」查看全幅中间帧。单独保存的 MP4 保留原始对比画面，动态示意图在本页显示。</p>
- <p id="selection"><strong>视角选择</strong>　从八个场景的 99 个留出机位中选取起点和终点，共检查 1496 条候选轨迹。先用六种高斯方法预览 616 条候选轨迹，另用 WaterSplatting 和 CoDSplat 的有水渲染预览 880 条轨迹。选片时特别关注 WaterSplatting 出现拉丝、遮挡或局部细节缺失，而 CoDSplat 相对稳定的片段。对入选的 16 条轨迹，七种方法均按同一相机路径逐帧渲染，先播放全幅，再用相同范围回放局部。这些定向选取的案例不能代表全部视角的表现。</p>
+ <p id="selection"><strong>视角选择</strong>　从八个场景的 99 个留出机位中选取起点和终点，生成 616 条不同的候选路线。先用六种高斯模型做稀疏预览，挑出其他方法出现明显拉丝或遮挡、CoDSplat 相对稳定的片段。随后在每条选中路线上为全部七种方法逐帧渲染。每个场景保留两组完整运动，先看全幅，再看局部。</p>
  <p><strong>论文顺序</strong>　场景和方法按表 II、图 4 的顺序排列。前四个场景来自 SeaThru-NeRF，后四个来自 IHUS。左上角为有水实拍，其余七格从上到下逐行阅读，右下角的 Ours 为 CoDSplat。偏移机位只有邻近照片可作参考。</p>
  <p><strong>固定模型与画面</strong>　沿用上一轮的各模型检查点，CoDSplat 使用新版 20k 原生渲染，保留 DCR、AWP、WFS，未混入双参考图。七格共享相机内外参、时间和缩放范围。每镜先给出 121 帧全幅，再回放其中第 20 至 100 帧的局部，帧号从 0 起算。全幅和局部之间有剪切，局部回放没有加入新帧。</p>
- <p><strong>无水版</strong>　有六种方法输出原生无水图像。CoDSplat 直接显示叠加介质衰减与后向散射之前的渲染结果，部分场景仍偏蓝绿。3DGS 只有 RGB 输出，保留在原位置作参照。每段局部回放中，有水和无水两版使用同一裁切范围。</p>
+ <p><strong>无水版</strong>　有六种方法输出原生无水图像。CoDSplat 直接显示叠加介质衰减与后向散射之前的渲染结果，部分场景仍偏蓝绿。3DGS 只有 RGB 输出，保留在原位置作参照。Japanese Gardens 的第二镜、Coral Patch 的第一镜在两版中取景略有差异。切到「两版定帧」查看这两段回放时，上下两排会对齐到共同覆盖的区域。</p>
  <p><strong>阅读提示</strong>　先找珊瑚或沙地的固定边缘，再看长条、遮挡与缺口是否随转向扫过这些边缘。个别方法在初始视角就有暗区。图像亮度和颜色差异本身不足以判断跨视角一致性。这些片段只能展示具体案例，不能用于推断全场景排名或替代定量评估。</p>
  <p><strong>操作</strong>　点击「实拍对照」或按 G，将实拍放在 CoDSplat 旁边。「上一张」和「下一张」可跳到相邻的不同照片。点「同机位」可暂停到该镜头的全幅首帧或末帧，再点一次切换到另一端。点左上角实拍或其余对照模型也能并排播放。「两版定帧」同时显示有水与无水，左右方向键可逐帧查看。空格播放或暂停，W 切换有水和无水，R 切换同帧全幅和局部，F 切换全屏，数字键切换场景。展开「三帧对照」，可对照起点、最大摆幅与终点的全幅渲染，或查看观察帧前后的局部变化。点图回到对应帧。点击「场景连播」从当前场景开始依次播放各场景的一段局部回放。</p>
  <p id="record"></p>
 </details></main>
 <footer><div class="foot"><span id="footerMeta"></span><div class="row"><a id="linkWet" target="_blank" rel="noopener" class="link">有水 MP4 ↗</a><a id="linkDry" target="_blank" rel="noopener" class="link">无水 MP4 ↗</a></div></div></footer>
-<noscript><a href="media/overview.mp4?v=grid-3">54 秒总览</a></noscript>
+<noscript><a href="media/overview.mp4?v=original-942d74e">54 秒总览</a></noscript>
 <dialog id="watchMix" aria-labelledby="mixTitle">
  <div class="mixTop"><div><small>CoDSplat　/　移动中摆头 · 新视角渲染</small><h2 id="mixTitle">八场景总览</h2></div>
  <div class="row"><a id="saveMix" class="link" href="#save">保存 MP4 ↓</a><button id="exitMix" autofocus aria-label="关闭总览">关闭　×</button></div></div>
@@ -160,6 +160,6 @@ CoDSplat</a><i></i><h1>新视角偏移</h1></div>
 <div id="notification" role="status"></div>
 <dialog id="copyPanel" aria-labelledby="copyTitle"><div class="row"><b id="copyTitle">复制这个链接</b><button id="copyDismiss" aria-label="关闭">×</button></div>
 <input id="copyValue" aria-labelledby="copyTitle" readonly></dialog>
-<script src="assets/poses.js?v=grid-3"></script>
-<script src="assets/viewer.js?v=grid-3"></script>
+<script src="assets/poses.js?v=original-942d74e"></script>
+<script src="assets/viewer.js?v=original-942d74e"></script>
 </body></html>
